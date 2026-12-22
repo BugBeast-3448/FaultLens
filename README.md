@@ -107,3 +107,6 @@ FaultLens is organized into **five primary layers**:
 
 - [System Architecture](docs/architecture.md) — Detailed 5-layer architecture, component responsibilities, and design principles.
 - [Project Structure](docs/project-structure.md) — Repository folder layout and how directories map to architectural layers.
+- [Development Roadmap](docs/roadmap.md) — Phased implementation plan, tasks, and completion criteria.
+- [Architecture & Design Decisions](docs/design-decisions.md) — Rationale behind technology choices, data management, and architectural separation.
+- [Root Cause Analysis Methodology](docs/rca-engine.md) — Evidence-based RCA pipeline, correlation, ranking, confidence handling, and evaluation metrics.
