@@ -68,7 +68,10 @@ faultlens/
 │
 ├── docs/                     # Architecture and technical documentation
 │   ├── architecture.md       # System architecture and layer responsibilities
-│   └── project-structure.md  # Repository layout (this file)
+│   ├── design-decisions.md   # Technology choices and architectural decisions
+│   ├── project-structure.md  # Repository layout (this file)
+│   ├── rca-engine.md         # Root cause analysis methodology and ranking
+│   └── roadmap.md            # Phased development roadmap and milestones
 │
 ├── docker-compose.yml        # Multi-container local development orchestration
 ├── .env.example              # Environment variable template
