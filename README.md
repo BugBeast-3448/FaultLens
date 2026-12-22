@@ -34,48 +34,76 @@ FaultLens bridges this gap with an evidence-based investigation pipeline:
 
 ## High-Level Architecture
 
+FaultLens is organized into **five primary layers**:
+
+1. **Monitored Application Layer** — Simulated e-commerce microservices (`API Gateway`, `User`, `Order`, `Payment`, `Inventory`, `Database`) emitting logs, metrics, and traces.
+2. **Telemetry Collection Layer** — `OpenTelemetry SDK` and `OpenTelemetry Collector` processing pipeline.
+3. **Telemetry Storage & Processing Layer** — `Prometheus` (metrics), `Grafana Loki` (logs), `Grafana Tempo` (traces), and `Grafana` visualization.
+4. **Intelligence & RCA Layer** — Telemetry Retrieval → Processing → Anomaly Detection → Event Correlation → Dependency Analysis → Root Cause Analysis → Evidence Ranking → AI Explanation.
+5. **Application & Presentation Layer** — `Django REST Framework` + `PostgreSQL` → `React.js` Dashboard (System Health, Incidents, RCA, Evidence, Reports).
+
 ```text
-Monitored Application (Logs, Metrics, Traces)
-                  │
-                  ▼
-     OpenTelemetry Collection
-                  │
-                  ▼
-   Ingestion & Processing Layer
-                  │
-                  ▼
-Analysis Engine (Logs | Anomalies | Traces)
-                  │
-                  ▼
- Correlation & Root Cause Ranking
-                  │
-                  ▼
-    AI Explanation (Evidence-Based)
-                  │
-                  ▼
-     Backend API ──► Web Dashboard
++-------------------------------------------------------------------+
+| 1. MONITORED APPLICATION LAYER                                    |
+|    API Gateway | User | Order | Payment | Inventory | Database    |
+|                    (Logs, Metrics, Traces)                        |
++---------------------------------+---------------------------------+
+                                  │
+                                  ▼
++-------------------------------------------------------------------+
+| 2. TELEMETRY COLLECTION LAYER                                     |
+|    OpenTelemetry SDK ──► OpenTelemetry Collector Pipeline         |
++---------------------------------+---------------------------------+
+                                  │
+                                  ▼
++-------------------------------------------------------------------+
+| 3. TELEMETRY STORAGE & PROCESSING LAYER                           |
+|    Prometheus (Metrics) | Loki (Logs) | Tempo (Traces) | Grafana  |
++---------------------------------+---------------------------------+
+                                  │
+                                  ▼
++-------------------------------------------------------------------+
+| 4. INTELLIGENCE & RCA LAYER                                       |
+|    Retrieval ─► Processing ─► Anomaly Detection ─► Correlation    |
+|    ─► Dependency Analysis ─► RCA ─► Evidence Ranking ─► AI Explain|
++---------------------------------+---------------------------------+
+                                  │
+                                  ▼
++-------------------------------------------------------------------+
+| 5. APPLICATION & PRESENTATION LAYER                               |
+|    Django REST Framework ─► PostgreSQL ─► React.js Dashboard      |
++-------------------------------------------------------------------+
 ```
 
 ---
 
 ## Proposed Tech Stack
 
-| Layer | Technologies |
-|---|---|
-| **Backend & API** | Python, Django REST Framework |
-| **Frontend** | React.js |
-| **Database** | PostgreSQL |
-| **Data & ML** | Pandas, NumPy, Scikit-learn |
-| **Observability** | OpenTelemetry, Prometheus, Grafana, Grafana Loki |
-| **Infrastructure & AI** | Docker, LLM API |
+| Category | Technology | Purpose |
+|---|---|---|
+| **Language** | Python | Core application logic, telemetry analysis, and RCA engine |
+| **Backend** | Django REST Framework | REST APIs, incident management, and service coordination |
+| **Frontend** | React.js | Interactive dashboard, dependency graphs, and incident views |
+| **Database** | PostgreSQL | Users, services, incidents, and investigation results |
+| **Data & ML** | Pandas, NumPy, Scikit-learn | Telemetry processing, statistical analysis, and anomaly detection |
+| **Observability** | OpenTelemetry, Prometheus, Grafana Loki, Grafana Tempo, Grafana | Telemetry collection, metrics/logs/traces storage, and visualization |
+| **Infrastructure** | Docker | Containerized microservices and consistent dev environments |
+| **AI Integration** | LLM API | Evidence-grounded incident explanations and recommendations |
 
 ---
 
 ## Roadmap
 
 1. **Foundation & Telemetry:** Project setup, Docker environment, simulated microservices, and OpenTelemetry pipeline.
-2. **Monitoring & Anomaly Detection:** Dashboard, Prometheus/Grafana/Loki integration, and initial anomaly detection.
+2. **Monitoring & Anomaly Detection:** Dashboard, Prometheus/Loki/Tempo/Grafana integration, and initial anomaly detection.
 3. **Event Correlation:** Cross-telemetry correlation and service dependency mapping.
 4. **Root Cause Engine:** Evidence-based cause ranking and failure-propagation analysis.
 5. **AI Investigation & Reporting:** Evidence-grounded incident explanations and structured reports.
 6. **Evaluation & Optimization:** Fault-injection testing (e.g., DB pool exhaustion, CPU/memory spikes, network latency) measured by detection precision/recall, Top-1/Top-3 RCA accuracy, false-positive rate, and time to diagnosis.
+
+---
+
+## Documentation
+
+- [System Architecture](docs/architecture.md) — Detailed 5-layer architecture, component responsibilities, and design principles.
+- [Project Structure](docs/project-structure.md) — Repository folder layout and how directories map to architectural layers.
