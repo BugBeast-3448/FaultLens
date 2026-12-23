@@ -4,9 +4,9 @@
 
 This document outlines the planned development strategy for FaultLens, an intelligent, evidence-based root cause analysis platform for distributed systems.
 
-The development process is divided into multiple phases, with each phase focusing on building and validating a specific component of the platform.
+For initial development, FaultLens uses a **minimal custom 3-service Python e-commerce backend** (`Order Service :8001`, `Product Service :8002`, `Payment Service :8003`, `PostgreSQL :5432`) running locally without mandatory Docker or Kubernetes. External open-source benchmarks (**Google Online Boutique** and **OpenTelemetry Astronomy Shop Demo**) remain future validation environments.
 
-The objective is to develop FaultLens incrementally, ensuring that every component works correctly before integrating it into the complete system.
+The objective is to build **one** domain-independent FaultLens platform incrementally, validating each layer before integrating it into the complete system.
 
 ---
 
@@ -14,250 +14,187 @@ The objective is to develop FaultLens incrementally, ensuring that every compone
 
 The primary development objectives are:
 
-- Build a simulated distributed microservices environment.
-- Instrument applications to generate logs, metrics, and distributed traces.
-- Establish a centralized telemetry collection and storage infrastructure.
-- Develop a telemetry processing and analysis pipeline.
-- Implement anomaly detection mechanisms.
+- Build a minimal 3-service Python e-commerce backend (`Order`, `Product`, `Payment` + `PostgreSQL`) and traffic generator.
+- Inspect existing instrumentation and establish a centralized OpenTelemetry, Prometheus, Loki, and Tempo pipeline.
+- Develop a Python-based telemetry retrieval and normalization pipeline.
+- Implement statistical and machine learning anomaly detection mechanisms.
 - Develop event correlation and service dependency analysis.
-- Build an evidence-based root cause analysis engine.
-- Integrate AI-powered incident explanations.
-- Develop an interactive incident investigation dashboard.
-- Evaluate the accuracy and reliability of root cause identification.
+- Build an evidence-based root cause analysis engine with explicit ranking and confidence estimation.
+- Build Django REST Framework APIs backed by PostgreSQL.
+- Develop an interactive React.js incident investigation dashboard.
+- Integrate AI-powered, evidence-grounded incident explanations.
+- Validate domain independence using OpenTelemetry Astronomy Shop Demo and controlled fault injection.
 
 ---
 
 ## 3. Development Phases
 
-### Phase 1: Distributed Application Simulation
+### Phase 1: Monitored Application Setup
 
 **Objective:**
 
-Build a simulated microservices environment that represents a real-world distributed application.
+Build and run the minimal 3-service Django REST Framework e-commerce backend (`Order Service :8001`, `Product Service :8002`, `Payment Service :8003`) locally as independent Django projects backed by local PostgreSQL 18 (`:5432`).
 
 **Tasks:**
 
-1. Design the initial microservices architecture.
-2. Implement API Gateway.
-3. Implement User Service.
-4. Implement Order Service.
-5. Implement Payment Service.
-6. Implement Inventory Service.
-7. Establish communication between services using HTTP APIs.
-8. Integrate application databases where required.
-9. Implement basic application logging.
-10. Verify normal application behaviour.
+1. **PostgreSQL & Environment Setup:** Verify `psql` database authentication on local PostgreSQL 18, create one shared `.venv` and `requirements.txt` for `monitored-app/`, and configure service ports (`8001`, `8002`, `8003`).
+2. **Independent Django Projects:** Initialize `order-service`, `product-service`, and `payment-service` as separate Django + DRF projects with basic settings and REST endpoints.
+3. **Service Communication & Databases:** Implement HTTP REST service-to-service communication and connect each service to its own PostgreSQL database (`order_db`, `product_db`, `payment_db`) via Django ORM/migrations.
+4. **Traffic & Baseline:** Implement `traffic-generator/` scripts, verify normal end-to-end workflows, and establish baseline behaviour.
 
 **Expected Outcome:**
 
-A functional distributed application consisting of interconnected services that can generate realistic application behaviour.
-
-**Completion Criteria:**
-
-- All services start and operate successfully.
-- Services can communicate with one another.
-- Basic application workflows function correctly.
-- Application logs are generated.
+Three independent Python microservices communicating over HTTP REST with PostgreSQL, generating predictable baseline traffic and ready for telemetry instrumentation and controlled fault injection.
 
 ---
 
-### Phase 2: Telemetry Instrumentation
+### Phase 2: Telemetry Infrastructure
 
 **Objective:**
 
-Instrument the simulated application to generate standardized observability data.
+Establish the observability pipeline to collect, store, and inspect logs, metrics, and distributed traces.
 
 **Tasks:**
 
-1. Learn OpenTelemetry fundamentals.
-2. Integrate OpenTelemetry SDK into monitored services.
-3. Configure distributed tracing.
-4. Instrument application metrics.
-5. Configure log integration.
-6. Add service metadata and resource attributes.
-7. Configure trace and span context propagation.
-8. Verify telemetry generation across service interactions.
+1. Inspect the 3-service backend's logging and instrumentation needs.
+2. Configure OpenTelemetry SDK where additional instrumentation is required.
+3. Set up the OpenTelemetry Collector.
+4. Configure Prometheus (metrics), Grafana Loki (logs), and Grafana Tempo (traces).
+5. Verify telemetry collection and storage across all three backends.
 
 **Expected Outcome:**
 
-All monitored services generate structured logs, metrics, and distributed traces.
-
-**Completion Criteria:**
-
-- Metrics are generated by monitored services.
-- Distributed traces capture service interactions.
-- Logs contain useful contextual information.
-- Trace IDs can be used to connect related operations.
+A functional observability infrastructure storing metrics, logs, and traces from Google Online Boutique.
 
 ---
 
-### Phase 3: Telemetry Infrastructure
+### Phase 3: Telemetry Retrieval and Processing
 
 **Objective:**
 
-Establish the infrastructure required to collect, store, and visualize telemetry.
+Connect Python to the telemetry backends and normalize incoming operational data for analysis.
 
 **Tasks:**
 
-1. Set up OpenTelemetry Collector.
-2. Configure telemetry receivers.
-3. Configure processors and exporters.
-4. Set up Prometheus for metrics.
-5. Set up Grafana Loki for logs.
-6. Set up Grafana Tempo for distributed traces.
-7. Configure Grafana dashboards.
-8. Verify telemetry delivery to the respective backends.
+1. Connect Python query adapters to Prometheus, Loki, and Tempo.
+2. Retrieve logs, metrics, and distributed traces for target services and time windows.
+3. Normalize timestamps, service identifiers, and metadata.
+4. Preprocess telemetry and develop common telemetry data structures (`Pandas`, `NumPy`).
 
 **Expected Outcome:**
 
-A functional observability infrastructure capable of storing and exposing telemetry from monitored applications.
-
-**Completion Criteria:**
-
-- OpenTelemetry Collector receives telemetry.
-- Prometheus stores and exposes metrics.
-- Loki stores and exposes application logs.
-- Tempo stores and exposes distributed traces.
-- Grafana can visualize the collected telemetry.
+A structured telemetry processing pipeline that converts raw telemetry into analysis-ready records.
 
 ---
 
-### Phase 4: Telemetry Retrieval and Processing
+### Phase 4: Anomaly Detection
 
 **Objective:**
 
-Develop the initial telemetry processing pipeline for retrieving and preparing data for investigation.
+Identify abnormal behaviour across monitored services.
 
 **Tasks:**
 
-1. Implement telemetry retrieval interfaces.
-2. Retrieve metrics from Prometheus.
-3. Retrieve logs from Loki.
-4. Retrieve traces from Tempo.
-5. Normalize timestamps.
-6. Standardize service identifiers and metadata.
-7. Implement data cleaning and preprocessing.
-8. Perform time-window aggregation.
-9. Extract relevant telemetry features.
-10. Prepare structured telemetry records for analysis.
-
-**Technologies:**
-
-- Python
-- Pandas
-- NumPy
+1. Implement statistical anomaly detection (baselines, moving averages, Z-score).
+2. Explore Scikit-learn algorithms (e.g., Isolation Forest, Local Outlier Factor).
+3. Detect abnormal latency, error rates, resource usage, and other telemetry signals.
+4. Output structured anomaly events with timestamps and service metadata.
 
 **Expected Outcome:**
 
-A structured telemetry processing pipeline that converts raw telemetry into analysis-ready information.
-
-**Completion Criteria:**
-
-- Telemetry can be retrieved from all three backends.
-- Data is normalized into consistent formats.
-- Relevant telemetry can be selected for a particular service and time window.
-- Processed data can be passed to the intelligence components.
+An anomaly detection engine capable of flagging abnormal service behaviour.
 
 ---
 
-### Phase 5: Anomaly Detection
+### Phase 5: Event Correlation and Dependency Analysis
 
 **Objective:**
 
-Develop mechanisms to identify abnormal application behaviour.
+Connect related telemetry events and map service dependencies to trace failure propagation.
 
 **Tasks:**
 
-1. Establish baseline application behaviour.
-2. Implement threshold-based anomaly detection.
-3. Implement statistical anomaly detection.
-4. Explore Isolation Forest.
-5. Explore Local Outlier Factor.
-6. Detect unusual latency patterns.
-7. Detect abnormal error rates.
-8. Detect resource utilization anomalies.
-9. Store detected anomalies with contextual information.
-10. Evaluate detection performance.
-
-**Technologies:**
-
-- Python
-- NumPy
-- Pandas
-- Scikit-learn
+1. Correlate events across logs, metrics, and traces.
+2. Analyze temporal relationships between anomalies.
+3. Extract and maintain service dependency relationships.
+4. Identify relationships between downstream symptoms and upstream causes.
 
 **Expected Outcome:**
 
-An anomaly detection engine capable of identifying abnormal behaviour in monitored services.
-
-**Completion Criteria:**
-
-- Abnormal metric patterns can be detected.
-- Detection results contain timestamps and service information.
-- False positives and false negatives can be evaluated.
-- Detected anomalies can be consumed by the correlation engine.
+A correlation and dependency analysis layer that groups related symptoms into coherent incident contexts.
 
 ---
 
-### Phase 6: Event Correlation and Dependency Analysis
+### Phase 6: Root Cause Analysis Engine
 
 **Objective:**
 
-Identify relationships between events and understand service dependencies.
+Generate, evaluate, and rank probable root causes using verifiable telemetry evidence.
 
 **Tasks:**
 
-1. Implement time-window-based event correlation.
-2. Correlate logs with metric anomalies.
-3. Use trace IDs to connect distributed operations.
-4. Analyze service-to-service communication.
-5. Extract dependency relationships from traces.
-6. Identify upstream and downstream services.
-7. Investigate failure propagation.
-8. Correlate deployment events with application anomalies.
-9. Develop a structured representation of correlated events.
+1. Generate root cause candidates from correlated incidents and dependency paths.
+2. Evaluate supporting and contradictory evidence across all signals.
+3. Rank probable causes using an explicit, interpretable scoring method.
+4. Estimate confidence and surface uncertainty when evidence is insufficient.
+5. Generate structured RCA investigation results.
 
 **Expected Outcome:**
 
-A correlation and dependency analysis system capable of identifying relationships between abnormal events across distributed services.
-
-**Completion Criteria:**
-
-- Related events can be grouped into investigation contexts.
-- Service dependencies can be represented.
-- Upstream and downstream failure propagation can be traced.
+An explainable RCA engine producing ranked root cause candidates with traceable evidence.
 
 ---
 
-### Phase 7: Root Cause Analysis Engine
+### Phase 7: Backend Development
 
 **Objective:**
 
-Build the evidence-based root cause analysis engine to generate, evaluate, and rank probable causes for correlated incidents.
+Expose FaultLens capabilities through structured REST APIs and persist investigation records.
 
 **Tasks:**
 
-1. Define root cause candidate generation rules from anomaly patterns, logs, traces, and dependency relationships.
-2. Implement evidence collection across temporal, metric, log, trace, and dependency signals.
-3. Implement contradictory evidence checks to weaken unsupported candidates.
-4. Design and implement an explicit, interpretable evidence scoring and ranking methodology.
-5. Implement confidence and uncertainty handling (including undetermined outcomes when evidence is insufficient).
-6. Produce structured, traceable RCA investigation output.
-7. Validate candidate ranking against controlled failure-injection scenarios.
-
-**Technologies:**
-
-- Python
-- Pandas
-- NumPy
+1. Develop Django REST Framework APIs for incidents, services, and investigations.
+2. Integrate the Python intelligence engine with the backend.
+3. Manage incident lifecycles and investigation records.
+4. Store structured investigation results, candidates, and evidence references in PostgreSQL.
 
 **Expected Outcome:**
 
-An explainable RCA engine that ranks probable root causes with supporting and contradictory evidence for each incident.
+A functional backend API managing incidents, investigations, and RCA outputs.
 
-**Completion Criteria:**
+---
 
-- Candidate causes are generated from correlated incident contexts.
-- Each ranked candidate includes traceable supporting and contradictory evidence.
-- Ranking is reproducible, interpretable, and validated on controlled failure scenarios.
-- Insufficient evidence is surfaced explicitly rather than guessing a root cause.
+### Phase 8: Frontend Development
+
+**Objective:**
+
+Provide an interactive web dashboard for investigating incidents and inspecting RCA evidence.
+
+**Tasks:**
+
+1. Develop the React.js dashboard.
+2. Display active incidents and investigation results.
+3. Visualize supporting/contradictory evidence and service dependency graphs.
+4. Present root cause rankings and AI-assisted incident explanations.
+
+**Expected Outcome:**
+
+An interactive FaultLens dashboard for end-to-end incident investigation.
+
+---
+
+### Phase 9: AI Explanation & Independent Validation *(Proposed)*
+
+**Objective:**
+
+Integrate evidence-grounded LLM explanations and validate FaultLens across a second distributed application.
+
+**Tasks:**
+
+1. Integrate LLM API to summarize structured RCA findings and recommend next steps (without inventing root causes).
+2. Run controlled fault-injection scenarios on Google Online Boutique and measure RCA accuracy.
+3. Validate FaultLens on **OpenTelemetry Astronomy Shop Demo** to verify domain-independent investigation.
+
+**Expected Outcome:**
+
+An end-to-end, validated, evidence-based RCA platform tested across two independent distributed applications.

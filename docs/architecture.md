@@ -26,13 +26,13 @@ The architecture is divided into **five primary layers**:
 +-------------------------------------------------------------+
 |                  1. MONITORED APPLICATION LAYER             |
 |                                                             |
-|  +-------------+  +-------------+  +---------------------+  |
-|  | API Gateway |  | User Service|  | Order Service       |  |
-|  +-------------+  +-------------+  +---------------------+  |
-|                                                             |
-|  +-------------+  +-------------+  +---------------------+  |
-|  |Payment Svc  |  |Inventory Svc|  | Application Database|  |
-|  +-------------+  +-------------+  +---------------------+  |
+|                     Order Service (:8001)                   |
+|                  (Django REST -> order_db)                  |
+|                              |                              |
+|                    +---------+---------+                    |
+|                    v                   v                    |
+|          Product Service (:8002)  Payment Service (:8003)   |
+|        (Django REST -> product_db)(Django REST -> payment_db|
 |                                                             |
 |       Logs             Metrics              Traces          |
 +-----------------------------+-------------------------------+
@@ -111,18 +111,16 @@ The architecture is divided into **five primary layers**:
 
 ### Layer 1: Monitored Application Layer
 
-Contains the distributed applications and infrastructure monitored by FaultLens. Initially, this is a simulated e-commerce microservices system with controlled failure injection to provide ground-truth evaluation data.
+Contains the distributed application monitored by FaultLens. For initial development, FaultLens uses a **minimal custom 3-service Python e-commerce backend**—each implemented as an independent **Django REST Framework** project running locally over HTTP REST APIs (no Docker or Kubernetes required initially).
 
-| Service | Responsibility |
-|---|---|
-| API Gateway | Receives and routes incoming requests |
-| User Service | Manages user information and authentication |
-| Order Service | Creates and manages customer orders |
-| Payment Service | Processes payment transactions |
-| Inventory Service | Manages product availability |
-| Database | Stores application-specific persistence |
+| Component | Port | Database | Responsibility |
+|---|---|---|---|
+| **Order Service** | `8001` | `order_db` | Create/retrieve orders, manage order status, coordinate Product & Payment services via REST |
+| **Product Service** | `8002` | `product_db` | Add/retrieve products, check availability, update inventory |
+| **Payment Service** | `8003` | `payment_db` | Simulate payment processing, maintain status, simulate payment failures |
+| **FaultLens Backend** *(Layer 5)* | — | `faultlens_db` | Users, incidents, investigations, RCA results, evidence |
 
-Each service is decoupled from FaultLens and emits **logs**, **metrics**, and **distributed traces**.
+Each monitored microservice owns its own database (no cross-service DB access; communication happens strictly via HTTP REST APIs). All four databases are proposed to run on the same local PostgreSQL 18 server (`localhost:5432`). External open-source benchmarks (**Google Online Boutique** and **OpenTelemetry Astronomy Shop Demo**) remain potential future validation environments. Each service remains decoupled from FaultLens and emits **logs**, **metrics**, and **distributed traces**.
 
 ---
 

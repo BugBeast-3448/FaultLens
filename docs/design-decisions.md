@@ -42,17 +42,13 @@ Python provides a more suitable ecosystem for the data analysis and machine lear
 
 **Decision:**
 
-Django REST Framework will be used to develop the backend application.
+Django REST Framework will be used to develop **both** the main FaultLens backend and all three monitored microservices (`Order Service`, `Product Service`, and `Payment Service`). Each monitored microservice will be an independently executable Django project with its own endpoints, logic, and service boundaries (not a monolith). FastAPI is not part of the initial implementation.
 
 **Reasoning:**
 
-- Structured backend development.
-- Built-in authentication capabilities through Django.
-- ORM support.
-- REST API development.
-- Database integration.
-- Administrative interface.
-- Suitable for managing incidents, investigations, users, and services.
+- Focus development effort on FaultLens rather than maintaining multiple backend frameworks.
+- Built-in authentication, ORM, serializers, and PostgreSQL integration.
+- Consistent REST API development across monitored services and the main platform.
 
 **Alternatives Considered:**
 
@@ -397,11 +393,34 @@ The platform will be developed incrementally, with each major component validate
 
 ---
 
+### 3.7 Minimal Custom Monitored Backend for Initial Development
+
+**Decision:**
+
+For initial development, FaultLens will use a **minimal custom 3-service Python e-commerce backend** (`Order Service :8001`, `Product Service :8002`, `Payment Service :8003`, `PostgreSQL :5432`) running as independent local HTTP REST processes without mandatory Docker or Kubernetes setup. **Google Online Boutique** and **OpenTelemetry Astronomy Shop Demo** remain potential external validation environments for future development.
+
+**Reasoning:**
+
+- Avoids the setup and orchestration overhead of Kubernetes/Docker during early development.
+- Maintains complete control over application behaviour, predictable traffic generation, and controlled failure injection with known ground-truth causes.
+- Keeps focus on building FaultLens itself rather than configuring external applications, while preserving domain independence for future external validation.
+
+---
+
 ## 4. Data Management Decisions
 
 ### 4.1 Structured Application Data
 
-PostgreSQL will store structured platform information.
+The existing local **PostgreSQL 18** instance (`postgresql-x64-18` on Windows port `5432`) will be reused with four logically separate databases (proposed, not yet created), using **Django ORM**, **Psycopg**, and **Django migrations** per project:
+
+| Database | Owner | Stored Data |
+|---|---|---|
+| `order_db` | Order Service (`:8001`) | Orders, order status, timestamps |
+| `product_db` | Product Service (`:8002`) | Products, prices, inventory |
+| `payment_db` | Payment Service (`:8003`) | Payment records, transaction references, payment status |
+| `faultlens_db` | FaultLens Backend | Users, incidents, investigations, RCA results, evidence |
+
+Each monitored microservice owns its database with no direct cross-service database access; services communicate strictly via HTTP REST APIs. For initial Python environment management, the three monitored services share one `.venv` and common `requirements.txt` while remaining independently executable.
 
 ### 4.2 Raw Telemetry
 

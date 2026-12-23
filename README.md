@@ -36,7 +36,7 @@ FaultLens bridges this gap with an evidence-based investigation pipeline:
 
 FaultLens is organized into **five primary layers**:
 
-1. **Monitored Application Layer** — Simulated e-commerce microservices (`API Gateway`, `User`, `Order`, `Payment`, `Inventory`, `Database`) emitting logs, metrics, and traces.
+1. **Monitored Application Layer** — Minimal 3-service Django REST Framework e-commerce backend (`Order Service :8001`, `Product Service :8002`, `Payment Service :8003`, each owning its own PostgreSQL 18 database: `order_db`, `product_db`, `payment_db`) running locally without Docker/K8s required. *(Google Online Boutique & OTel Astronomy Shop remain future validation targets.)*
 2. **Telemetry Collection Layer** — `OpenTelemetry SDK` and `OpenTelemetry Collector` processing pipeline.
 3. **Telemetry Storage & Processing Layer** — `Prometheus` (metrics), `Grafana Loki` (logs), `Grafana Tempo` (traces), and `Grafana` visualization.
 4. **Intelligence & RCA Layer** — Telemetry Retrieval → Processing → Anomaly Detection → Event Correlation → Dependency Analysis → Root Cause Analysis → Evidence Ranking → AI Explanation.
@@ -45,7 +45,7 @@ FaultLens is organized into **five primary layers**:
 ```text
 +-------------------------------------------------------------------+
 | 1. MONITORED APPLICATION LAYER                                    |
-|    API Gateway | User | Order | Payment | Inventory | Database    |
+|    Order (:8001) ─► Product (:8002) & Payment (:8003) ─► Postgres |
 |                    (Logs, Metrics, Traces)                        |
 +---------------------------------+---------------------------------+
                                   │
@@ -94,12 +94,15 @@ FaultLens is organized into **five primary layers**:
 
 ## Roadmap
 
-1. **Foundation & Telemetry:** Project setup, Docker environment, simulated microservices, and OpenTelemetry pipeline.
-2. **Monitoring & Anomaly Detection:** Dashboard, Prometheus/Loki/Tempo/Grafana integration, and initial anomaly detection.
-3. **Event Correlation:** Cross-telemetry correlation and service dependency mapping.
-4. **Root Cause Engine:** Evidence-based cause ranking and failure-propagation analysis.
-5. **AI Investigation & Reporting:** Evidence-grounded incident explanations and structured reports.
-6. **Evaluation & Optimization:** Fault-injection testing (e.g., DB pool exhaustion, CPU/memory spikes, network latency) measured by detection precision/recall, Top-1/Top-3 RCA accuracy, false-positive rate, and time to diagnosis.
+1. **Monitored Application Setup:** Build the minimal 3-service Python e-commerce backend (`Order`, `Product`, `Payment` + `PostgreSQL`) and traffic generator to establish a baseline.
+2. **Telemetry Infrastructure:** Inspect existing instrumentation and configure OpenTelemetry Collector, Prometheus, Loki, and Tempo.
+3. **Telemetry Retrieval & Processing:** Retrieve logs, metrics, and traces into Python and normalize telemetry structures.
+4. **Anomaly Detection:** Statistical and Scikit-learn detection for latency, error rates, and resource usage.
+5. **Event Correlation & Dependency Analysis:** Correlate cross-telemetry events and map service dependencies.
+6. **Root Cause Analysis Engine:** Generate candidates, evaluate supporting/contradictory evidence, and rank probable causes.
+7. **Backend Development:** Build Django REST Framework APIs, integrate the intelligence engine, and persist results in PostgreSQL.
+8. **Frontend Development:** Build the React dashboard for incidents, dependencies, evidence, and AI-assisted explanations.
+9. **AI Explanation & Validation:** Grounded LLM explanations and independent validation against OpenTelemetry Astronomy Shop Demo.
 
 ---
 

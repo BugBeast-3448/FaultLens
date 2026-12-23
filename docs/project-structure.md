@@ -40,13 +40,22 @@ faultlens/
 │   ├── evidence_evaluation/  # Evidence scoring and confidence ranking
 │   └── explanation/          # LLM API integration for evidence-based summaries
 │
-├── monitored-app/            # Simulated distributed e-commerce target system
-│   ├── api-gateway/          # Request routing entry point
-│   ├── user-service/         # User operations service
-│   ├── order-service/        # Order processing service
-│   ├── payment-service/      # Payment processing service
-│   ├── inventory-service/    # Inventory management service
-│   └── failure-injection/    # Controlled fault injection scripts/endpoints
+├── monitored-app/            # Minimal 3-service DRF e-commerce target system (shared .venv)
+│   ├── order-service/        # Independent Django project (Port 8001, order_db)
+│   │   ├── manage.py
+│   │   ├── config/
+│   │   └── orders/
+│   ├── product-service/      # Independent Django project (Port 8002, product_db)
+│   │   ├── manage.py
+│   │   ├── config/
+│   │   └── products/
+│   ├── payment-service/      # Independent Django project (Port 8003, payment_db)
+│   │   ├── manage.py
+│   │   ├── config/
+│   │   └── payments/
+│   ├── traffic-generator/    # Python traffic generation scripts
+│   ├── requirements.txt      # Shared initial dependencies for monitored services
+│   └── README.md             # Monitored app setup & endpoints
 │
 ├── telemetry/                # Observability stack configurations
 │   ├── otel-collector/
