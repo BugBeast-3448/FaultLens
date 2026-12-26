@@ -133,19 +133,30 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'filters': {
+        'otel_trace': {
+            '()': 'telemetry_setup.TraceContextFilter',
+        },
+    },
     'formatters': {
         'service': {
-            'format': '%(asctime)s [%(levelname)s] [product-service] %(name)s: %(message)s',
+            'format': '%(asctime)s [%(levelname)s] [product-service] trace_id=%(trace_id)s span_id=%(span_id)s %(name)s: %(message)s',
         },
     },
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
             'formatter': 'service',
+            'filters': ['otel_trace'],
+        },
+        'otel': {
+            '()': 'telemetry_setup.OTelLoggingHandler',
+            'level': 'INFO',
+            'filters': ['otel_trace'],
         },
     },
     'root': {
-        'handlers': ['console'],
+        'handlers': ['console', 'otel'],
         'level': 'INFO',
     },
 }

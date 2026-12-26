@@ -136,19 +136,30 @@ PAYMENT_SERVICE_URL = os.environ.get('PAYMENT_SERVICE_URL', 'http://127.0.0.1:80
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'filters': {
+        'otel_trace': {
+            '()': 'telemetry_setup.TraceContextFilter',
+        },
+    },
     'formatters': {
         'service': {
-            'format': '%(asctime)s [%(levelname)s] [order-service] %(name)s: %(message)s',
+            'format': '%(asctime)s [%(levelname)s] [order-service] trace_id=%(trace_id)s span_id=%(span_id)s %(name)s: %(message)s',
         },
     },
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
             'formatter': 'service',
+            'filters': ['otel_trace'],
+        },
+        'otel': {
+            '()': 'telemetry_setup.OTelLoggingHandler',
+            'level': 'INFO',
+            'filters': ['otel_trace'],
         },
     },
     'root': {
-        'handlers': ['console'],
+        'handlers': ['console', 'otel'],
         'level': 'INFO',
     },
 }
