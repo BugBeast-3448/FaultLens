@@ -26,9 +26,13 @@ load_dotenv(BASE_DIR.parent / '.env', override=True)
 SECRET_KEY = 'django-insecure-_it+#mj2p97o33c2zh3(m%m3*!0qn#z=)7iutj9m%x16%7x&#c'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = [
+    h.strip()
+    for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if h.strip()
+]
 
 
 # Application definition
